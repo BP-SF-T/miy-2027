@@ -1,0 +1,42 @@
+/* Оболонка: розділи вгорі, повідомлення, сторінка «Дані». Кольори й кнопки — у base.css. */
+#sections{display:flex;flex:1;justify-content:flex-end;min-width:0}
+#sections button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:8px 12px;color:var(--mute);white-space:nowrap}
+#sections button:hover{background:#2f2f34}
+#sections button[aria-current]{color:var(--a);border-bottom-color:var(--a);font-weight:650}
+header{padding-top:env(safe-area-inset-top)}
+@media (max-width:480px){
+header{padding-left:4px!important;padding-right:4px!important}
+header .mark{display:none}
+nav button{font-size:.72rem!important;letter-spacing:-.02em}
+#sections{justify-content:stretch}#sections button{flex:1;padding-inline:4px}
+}
+button:disabled{opacity:.5;cursor:default}
+button.danger{border-color:var(--now);color:var(--now)}
+.bad{color:var(--now)}.good{color:var(--a);font-weight:600}
+.soft{color:var(--mute);font-size:.92rem}
+
+#toast{position:fixed;inset:auto 16px calc(72px + env(safe-area-inset-bottom));z-index:7;margin:auto;max-width:460px}
+#toast>div{background:#ededf0;color:#18181a;border-radius:3px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 5px 14px #0007}
+#toast button{background:none;color:inherit;border-color:currentColor}
+#say{position:fixed;inset:auto 16px calc(72px + env(safe-area-inset-bottom)) auto;z-index:7;margin:0;background:#ededf0;color:#18181a;border-radius:3px;padding:10px 14px;box-shadow:0 5px 14px #0007}
+#say:empty{display:none}
+
+/* Дані */
+.s-data #said:empty{display:none}
+.s-data #said{border-left:4px solid var(--a);background:var(--paper);padding:10px 14px}
+.data-cols{display:grid;gap:0 20px;align-items:start}
+@media (min-width:900px){.data-cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.s-data .part{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center;border-top:1px solid var(--line);padding:6px 0;min-height:56px}
+.s-data .part>small:not(:last-child){grid-row:2}.s-data .part>:last-child{grid-area:1/2/3/3}
+.s-data .more{display:grid;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.s-data .more>*{margin:0}.s-data .more>button,.s-data a.go{justify-self:start}
+.s-data h3{font-size:1.05rem;margin:0}
+.steps{margin:0;padding-left:22px;display:grid;gap:8px}
+a.go{background:var(--a);color:var(--on-a);border-radius:2px;padding:11px 14px;text-decoration:none}
+label.f{display:grid;gap:4px;font-size:.9rem;color:var(--mute)}label.f input{color:var(--ink)}.s-data .wide input{width:100%}
+button.t{background:none;border-color:transparent;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--edge)}
+.qr{display:grid;gap:16px;align-items:center}.qr svg{display:block;width:100%}
+@media (min-width:620px){.qr{grid-template-columns:minmax(0,260px) minmax(0,1fr)}}
+.cam{width:100%;max-height:55vh;background:#000;object-fit:cover;margin-block:12px;display:block}
+.hide{position:absolute;inset:0;opacity:0;pointer-events:none}
+.s-data #player .head{display:flex;align-items:center;justify-content:space-between;gap:12px}
