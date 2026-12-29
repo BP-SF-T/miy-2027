@@ -1,0 +1,212 @@
+/* Лише «Гардероб». Кольори, кнопки, поля й панелі — у base.css.
+   Префікс body.s-garderob, а не @scope: інакше переміг би ближчий до елемента світлий @scope із base.css.
+   --cloth: тло під речами, на ньому видно і чорне, і біле; --cloth-ink: напис на ньому. */
+/* образ і вікно вибору: ще й у «Графіку» */
+body:is(.s-garderob,.s-plan){--cloth:#b9b9c0;--cloth-ink:#1f1f23;--cut:3px;
+& .flat{background:var(--cloth);color:var(--cloth-ink)}
+& :is(.flat,.pick) img{display:block;width:100%;height:100%;object-fit:contain}
+& .nopic{display:grid;place-content:center;height:100%;color:var(--cloth-ink);font-size:.8rem;line-height:1.2;text-align:center}
+& .flat{display:grid;grid-auto-rows:minmax(0,1fr);grid-auto-flow:dense;gap:4%;aspect-ratio:4/5;padding:7%;overflow:hidden}
+& .n1{grid-template-columns:minmax(0,1fr)}
+& .n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+& .n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+& .flat>span{min-width:0;min-height:0}
+& .flat>:is(.c-top,.c-outer,.c-bottom){grid-row:span 2}
+& .flat>p{place-self:center;text-align:center;color:inherit}
+& dialog.wide{width:min(820px,calc(100vw - 24px))}
+& .pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+& dialog.wide h2{font-size:1.15rem;margin-bottom:12px}
+& .pick label{position:relative;display:flex;flex-direction:column;gap:8px;min-width:0;min-height:44px;padding:10px;border:1px solid var(--line);border-radius:3px;background:var(--bg);cursor:pointer;overflow-wrap:anywhere}
+& .pick label:hover{border-color:var(--edge)}
+& .pick label:has(:checked){border-color:var(--a);box-shadow:0 0 0 1px var(--a)}
+& .pick label>:is(img,.nopic){width:100%;height:130px;padding:8px;object-fit:contain;background:var(--cloth);border-radius:2px}
+& .pick .flat{margin:0;border-radius:2px}
+}
+.look .worn{display:flex;align-items:center;gap:14px}
+.look .worn>div:last-child{min-width:0;flex:1}
+.look .name{margin:0 0 6px;font-weight:600;overflow-wrap:anywhere}
+.look .worn .flat{flex:none;width:92px;height:112px;aspect-ratio:auto;padding:8px}
+body.s-garderob{
+& :is(main,dialog) img{display:block;max-width:100%}
+& .icon,& .icon svg{display:block}
+& .touch{display:none}
+& .small{min-height:38px;padding:5px 12px;font-size:.92rem}
+& .error{color:var(--now)}
+& .error:empty{display:none}
+& :is(input[type=radio],input[type=checkbox]){width:22px}
+& input[type=range]{width:100%;height:32px;min-height:0;padding:0;border:0;background:none;accent-color:var(--a)}
+
+& .head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:4px 24px;margin:10px 0 14px}
+& .head h1{margin:0}
+& .head .row:empty{display:none}
+& .over,& .sub{margin:0;color:var(--mute);font-size:.92rem}
+& .sub{margin-top:4px}
+
+& .chips{display:flex;flex-wrap:wrap;gap:6px}
+& .chips button{min-height:38px;padding:4px 12px;font-size:.92rem}
+& .filters{display:grid;gap:4px;margin-bottom:12px}
+& .filters input{width:260px}
+
+/* картки речей та образів */
+& .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+& .big{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+& .item{position:relative;display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:3px var(--cut) 3px 3px}
+& .open{flex:1;display:grid;align-content:start;gap:2px;padding:0 0 12px;border:0;background:none;text-align:left;border-radius:3px var(--cut) 3px 3px}
+& .open :is(.name,.meta){padding:0 48px 0 12px}
+& .open:hover .name{text-decoration:underline;text-underline-offset:3px}
+& .name{overflow-wrap:anywhere}
+& .meta{color:var(--mute);font-size:.86rem}
+& .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px;box-shadow:0 0 0 1px var(--edge)}
+& .photo,& .flat{background:var(--cloth);color:var(--cloth-ink);margin-bottom:8px;border-radius:2px var(--cut) 0 0}
+& .photo{display:block;aspect-ratio:4/5;padding:14px}
+& :is(.photo,.flat,.thumb,.rack) img{width:100%;height:100%;object-fit:contain}
+& .acts{display:flex;border-top:1px solid var(--line)}
+& .acts button{flex:1;min-height:44px}
+& .heart{position:absolute;bottom:4px;right:2px;width:44px;padding:0;display:grid;place-content:center;color:var(--mute);background:none;border:0}
+& .item:has(.acts) .heart{bottom:49px}
+& .heart:hover{color:var(--now)}
+& .heart[aria-pressed=true]{color:var(--now)}
+& .heart[aria-pressed=true] path{fill:currentColor}
+
+
+/* смужка заголовка панелі: кнопки врівень із нею */
+& .sec .row{margin:0;gap:0}
+& .sec .heart{position:static}
+
+/* примірочна */
+& .fit{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:0 12px;align-items:start}
+& .fit>.card{margin-top:0;min-width:0}
+& .work{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,270px);gap:14px}
+& .stage{container-type:inline-size;display:grid;justify-content:center;overflow:hidden;padding:10px 0;background:var(--cloth);color:var(--cloth-ink);border-radius:2px}
+& .board{--h:min(max(300px,100dvh - 370px),640px,140cqw);position:relative;height:var(--h);width:calc(var(--h)/1.4)}
+& .model{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-select:none}
+& .model g{fill:#96969f;stroke:#74747e}
+& .model svg>path{stroke:#74747e}
+& .piece{position:absolute;transform:translate(-50%,-50%);padding:0;min-height:0;max-width:none;background:none;border:0;border-radius:1px}
+& .piece img{width:100%;pointer-events:none}
+& button.piece{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+& button.piece:active{cursor:grabbing}
+& button.piece:hover{outline:1px dashed var(--cloth-ink)}
+& button.piece.on{outline:2px solid var(--cloth-ink);box-shadow:0 0 0 4px var(--a)}
+& button.piece:focus-visible{outline:3px solid var(--cloth-ink);outline-offset:0;box-shadow:0 0 0 6px var(--a)}
+& .piece .nopic{aspect-ratio:1;border:1px dashed var(--cloth-ink)}
+& .grip{position:absolute;right:-22px;bottom:-22px;width:44px;height:44px;cursor:nwse-resize;touch-action:none}
+& .grip::after{content:"";position:absolute;inset:14px;background:var(--a);border:2px solid var(--cloth-ink);border-radius:2px}
+& .tools{display:grid;gap:6px;align-content:start;min-height:112px;margin:10px 0 0}
+& .tools :is(.row,p){margin:0}
+& .tools .row{gap:4px}
+& .tools .small{min-width:44px;min-height:44px}
+& .shelf{display:flex;flex-direction:column;gap:12px;min-width:0}
+& .shelf .chips{gap:4px}
+& .shelf .chips button{padding:3px 9px;font-size:.84rem;min-height:36px}
+& .shelf.empty{justify-content:center;align-items:start}
+& .rack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;gap:9px;overflow:auto;max-height:max(300px,100dvh - 350px);padding:4px;scrollbar-width:thin}
+& .rack button{padding:7px;aspect-ratio:1;min-width:0;overflow:hidden;border:0;background:var(--cloth);color:var(--cloth-ink)}
+& .rack button[aria-pressed=true]{box-shadow:0 0 0 4px var(--a)}
+& .fit .flat{height:300px;width:100%;aspect-ratio:auto;padding:16px;border-radius:2px}
+& summary{cursor:pointer;padding:11px 0}
+& .stack{display:grid;gap:8px;margin-top:14px}
+& .list li{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding:4px 0}
+& .list .name{flex:1;min-width:0;text-align:left}
+& button.name{border:0;padding:4px 0;background:none;color:var(--ink)}
+& button.name:hover{text-decoration:underline;text-underline-offset:3px}
+& button.name[aria-pressed=true]{color:var(--a);font-weight:650}
+& .thumb{width:46px;height:46px;flex:none;padding:4px;overflow:hidden;background:var(--cloth);border-radius:2px}
+& .thumb .nopic{font-size:.62rem}
+& .x{border:0;background:none;width:44px;padding:0;font-size:1.3rem;color:var(--mute)}
+
+/* календар: та сама сітка, що в «Плані» */
+& .month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;margin:-10px -14px -14px;background:#000}
+& .wd{padding:6px 0;background:#2f2f34;color:var(--mute);font-size:.8rem;text-align:center}
+& .day{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0;min-height:102px;padding:4px 5px 6px;border:0;border-radius:0;background:var(--paper);text-align:left}
+& .day:hover{background:#2f2f34}
+& .day.out{background:#19191b}
+& .day.out .num{color:var(--mute)}
+& .day:focus-visible{z-index:1;outline-offset:-3px}
+& .num{align-self:start;min-width:26px;padding:0 4px;font:.9rem/24px var(--mono);text-align:center}
+& .day.today{box-shadow:inset 0 4px var(--mark)}
+& .today .num{background:var(--mark);color:#18181a;font-weight:700;border-radius:0 0 2px 2px}
+& .day .flat{flex:none;height:76px;aspect-ratio:auto;margin:0;padding:5px;border-radius:2px}
+& .day .name{font-size:.8rem;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* валіза */
+& .trips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:0 32px;align-items:start}
+& .trips .card{max-width:640px;min-width:0}
+& .sec p{margin:2px 0 0}
+& .count{font-weight:600;margin:14px 0 6px}
+& .tick{display:flex;align-items:center;gap:12px;flex:1;min-width:0;min-height:48px;cursor:pointer}
+& .tick:has(:checked) .name{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--a)}
+
+/* вікна */
+& dialog h2{font-size:1.15rem;margin-bottom:12px}
+& dialog .row>.field{flex:1 1 150px;margin:0}
+& .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+& .two .field:first-child{margin-top:0}
+& .checker{background:repeating-conic-gradient(#c6c6cc 0 25%,#acacb4 0 50%) 0 0/18px 18px;border:1px solid #000;border-radius:2px}
+& .checker canvas{display:block;margin:auto;max-width:100%;max-height:42vh}
+& .cutter{display:grid;gap:10px;margin-bottom:10px}
+& .cutter>*{margin:0}
+& .modes{gap:0 20px}
+& .modes legend{margin:0}
+& .radio{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+& .brush{cursor:crosshair;touch-action:none}
+& .marks{position:relative;aspect-ratio:100/140;width:min(100%,56dvh/1.4);margin:14px auto;background:var(--cloth);border-radius:2px}
+& .marks img{width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-select:none}
+& .spot{position:absolute;width:44px;height:44px;min-height:0;padding:0;transform:translate(-50%,-50%);background:none;border:0;cursor:grab;touch-action:none}
+& .spot::before{content:"";position:absolute;inset:13px;background:var(--a);border:3px solid #18181a;border-radius:50%;box-shadow:0 0 0 2px #fff}
+& .spot span{position:absolute;left:36px;top:12px;padding:0 6px;font-size:.76rem;line-height:20px;background:#18181ae6;color:#ededf0;border-radius:2px}
+& .spot.left span{left:auto;right:36px}
+}
+
+/* світлі екрани: один зрізаний ріг, як у блоків «Плану» */
+body:is(.s-garderob,.s-plan).sky>main{--cloth:#bccad4;--cloth-ink:#1c2f3e;--cut:18px}
+body.s-garderob.sky>main{
+& .head{margin:14px 0 18px}
+& .sec{align-items:end}
+& .first{max-width:640px}
+& .first ol{margin:12px 0 18px;padding-left:1.3em;display:grid;gap:8px}
+& .remind{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 24px;margin:14px 0;padding:4px 14px;border:1px solid var(--line);border-radius:4px;background:#fcfdfde0}
+}
+/* темні: кнопки в смужці без рамок */
+body.s-garderob:not(.sky)>main .sec{min-height:45px}
+body.s-garderob:not(.sky)>main :is([data-k=prev],[data-k=next]){min-width:48px;font-size:1.4rem;line-height:1}
+body.s-garderob:not(.sky)>main .sec button{min-height:44px;border:0;border-left:1px solid #000;border-radius:0;background:none}
+body.s-garderob:not(.sky)>main .sec button:hover{background:#3d3d43}
+
+@media (pointer:coarse){
+body.s-garderob .touch{display:inline-block}
+body.s-garderob .keys{display:none}
+}
+@media (max-width:1080px){
+body.s-garderob .fit{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:760px){
+body.s-garderob{
+& .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+& dialog .end{gap:4px}
+& dialog .end .quiet{padding-inline:7px}
+& .open :is(.name,.meta){padding:0 42px 0 9px}
+& .photo{padding:10px}
+& .acts button{padding-inline:2px}
+& .filters input{flex:1 1 100%}
+& .chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:5px 16px;scrollbar-width:none}
+& .chips button{flex:none}
+& .work,& .two{grid-template-columns:minmax(0,1fr);gap:12px}
+& .shelf .chips,& .rack{margin:0 -14px;padding:5px 14px}
+& .rack{display:flex;max-height:none;scrollbar-width:none}
+& .rack button{width:84px;flex:none}
+& .wd{font-size:.75rem}
+& .day{min-height:80px;padding:2px 2px 4px}
+& .day .flat{height:46px;padding:2px}
+& .day .name{display:none}
+}
+}
+/* кілька кнопок у смужці на телефоні: окремим рядком під назвою */
+@media (max-width:760px){
+body.s-garderob:not(.sky)>main .fit .sec:has(.row>:nth-child(2)){gap:0;
+& h2{padding:11px 0}
+& .row{flex:1 0 100%;flex-wrap:nowrap;margin-left:-14px;border-top:1px solid #000}
+& .row button{flex:1 1 auto;padding-inline:4px}
+& .row button:first-child{border-left:0}
+}
+}
