@@ -4,7 +4,7 @@
 import { register, draw } from '../shell.js';
 import { h, btn, del, toast } from '../forma/app.js';
 import { startCloud, changed } from './cloud.js';
-import { iso, month, STAGES, PUBLISHED, stageOf, ASKS, FORMATS, LINKS, prompt, script, link, topIdeas, claudeUrl, split, stale, sums } from './logic.js';
+import { iso, month, STAGES, PUBLISHED, stageOf, ASKS, FORMATS, LINKS, prompt, script, link, topIdeas, fromCsv, addPosts, claudeUrl, split, stale, sums } from './logic.js';
 
 const KEY = 'kontent-2027';
 const list = v => Array.isArray(v) ? v : [];
@@ -105,6 +105,13 @@ function ideasView() {
   ];
 }
 
+async function importCsv(file) {
+  let text; try { text = await file.text(); } catch { return toast('Не вдалося прочитати файл.'); }
+  const { posts, skipped, missing } = fromCsv(text);
+  if (missing.length) return toast(`У файлі немає колонки: ${missing.join(', ')}. Вивантаж «Контент» з Meta Business Suite.`);
+  const { added, updated } = addPosts(S.posts, posts, today(), Date.now(), uid);
+  save(); toast(`Нових постів: ${added}, оновлено: ${updated}${skipped ? `, пропущено рядків: ${skipped}` : ''}.`);
+}
 function addPost() {
   const p = draft.post, views = Math.max(0, Math.round(+p.views || 0));
   if (!p.url.trim()) return toast('Встав посилання на пост.');
@@ -131,7 +138,9 @@ function insightsView() {
       h('div', { className: 'k-sums' },
         h('div', {}, h('small', {}, '7 днів'), h('b', {}, n(week)), h('small', {}, 'переглядів')),
         h('div', {}, h('small', {}, '30 днів'), h('b', {}, n(month)), h('small', {}, 'переглядів'))),
-      h('p', { className: 'soft' }, 'Перегляди вписуєш сам: сайт не має доступу до Instagram.'),
+      h('p', { className: 'soft' }, 'Сайт не має прямого доступу до Instagram. Завантаж файл з Meta Business Suite («Статистика» → «Контент» → «Експортувати дані», формат CSV) або впиши пост вручну нижче. Той самий пост не задвоюється, лише оновлюються перегляди.'),
+      h('label', { className: 'k-file' }, '⬆ Завантажити CSV з Instagram',
+        h('input', { type: 'file', id: 'k-csv', accept: '.csv,text/csv', onchange: e => { const f = e.target.files[0]; e.target.value = ''; if (f) importCsv(f); } })),
       field('url', 'Посилання', { type: 'url', placeholder: 'https://instagram.com/reel/…' }),
       field('title', 'Про що (необов’язково)'),
       h('div', { className: 'row' },
