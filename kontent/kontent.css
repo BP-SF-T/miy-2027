@@ -1,0 +1,9 @@
+/* Контент */
+.s-kontent .k-card{background:var(--paper);border:1px solid var(--line);border-radius:3px;padding:14px 16px;margin:0 0 16px;max-width:760px;display:grid;gap:8px}
+.s-kontent .k-card .row{margin:0}
+.s-kontent section>h2{margin:18px 0 6px}
+.s-kontent .k-list{max-width:760px}
+.s-kontent .k-task{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:4px 0;min-height:52px}
+.s-kontent .k-task label{display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer}
+.s-kontent .k-done span{text-decoration:line-through;color:var(--mute)}
+.s-kontent summary{cursor:pointer;padding:12px 0;color:var(--mute)}
