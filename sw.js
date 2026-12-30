@@ -1,7 +1,7 @@
 // Офлайн: спершу мережа (щоб оновлення доходили), без неї — кеш.
 // На цьому ж домені живуть інші сайти, тому чистимо тільки свої старі кеші.
 const PREFIX = 'miy2027-';
-const CACHE = PREFIX + 'v4', LIB = PREFIX + 'lib';
+const CACHE = PREFIX + 'v5', LIB = PREFIX + 'lib';
 const at = (dir, ...names) => names.map(n => `${dir}/${n}`);
 const FILES = ['./', 'index.html', 'base.css', 'shell.css', 'app.js', 'shell.js', 'data.js', 'link.js', 'backup.js', 'copy.js', 'sync.js', 'manifest.webmanifest', 'icon.svg',
   ...at('plan', 'plan.css', 'app.js', 'schedule.js', 'entries.js', 'board.js', 'cloud.js', 'merge.js', 'ics.js', 'ui.js', 'logic.js', 'seed.js', 'store.js'),
