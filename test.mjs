@@ -12,6 +12,6 @@ for (const x of ['', 'null', '[]', '{"app":"constructor"}', '{"app":"miy-2027"}'
 // забутий у sw.js файл ламає сайт без мережі, а зайвий не дає йому встановитися
 const root = new URL('.', import.meta.url), sw = readFileSync(new URL('sw.js', root), 'utf8');
 const listed = new Function(sw.slice(0, sw.indexOf('self.addEventListener')) + 'return FILES')().filter(f => f !== './').sort();
-const real = ['.', 'plan', 'forma', 'garderob'].flatMap(d => readdirSync(new URL(d + '/', root)).filter(f => /\.(js|css|html|svg|webmanifest)$/.test(f) && f !== 'sw.js').map(f => (d === '.' ? f : `${d}/${f}`))).sort();
+const real = ['.', 'plan', 'forma', 'garderob', 'kontent'].flatMap(d => readdirSync(new URL(d + '/', root)).filter(f => /\.(js|css|html|svg|webmanifest)$/.test(f) && f !== 'sw.js').map(f => (d === '.' ? f : `${d}/${f}`))).sort();
 assert.deepEqual(listed, real);
 console.log('OK');

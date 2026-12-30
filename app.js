@@ -2,6 +2,7 @@ import { boot, register } from './shell.js';
 import './plan/app.js';
 import './forma/app.js';
 import './garderob/app.js';
+import './kontent/app.js';
 import { dataView } from './data.js';
 register('data', { name: 'Дані', tabs: { main: ['Дані', dataView] } });
 boot();
