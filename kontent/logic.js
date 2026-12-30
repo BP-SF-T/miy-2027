@@ -57,3 +57,25 @@ export function sums(posts, today) {
   const sum = from => posts.filter(p => p.day > from && p.day <= today).reduce((s, p) => s + p.views, 0);
   return { week: sum(back(7)), month: sum(back(30)) };
 }
+
+// ---- синхронізація: кожен запис має at; видалене лишається в gone {id: час}, щоб інший пристрій його не повернув
+const newer = (x, y) => !y || x.at > y.at || (x.at === y.at && JSON.stringify(x) > JSON.stringify(y));
+export function merge(a, b) {
+  const gone = { ...a.gone };
+  for (const [id, at] of Object.entries(b.gone || {})) if (!(gone[id] >= at)) gone[id] = at;
+  const list = k => {
+    const m = new Map();
+    for (const x of [...(a[k] || []), ...(b[k] || [])]) if (x?.id && newer(x, m.get(x.id))) m.set(x.id, x);
+    return [...m.values()].filter(x => !(gone[x.id] >= x.at));
+  };
+  const who = (b.whoAt || 0) > (a.whoAt || 0) ? b : a;
+  return { tasks: list('tasks'), posts: list('posts'), who: who.who || '', whoAt: who.whoAt || 0, gone };
+}
+
+// ---- календар: тижні місяця з понеділка, дні сусідніх місяців — null
+export function month(y, m) {
+  const pad = (new Date(y, m, 1).getDay() + 6) % 7, n = new Date(y, m + 1, 0).getDate();
+  const cells = [...Array(pad).fill(null), ...Array.from({ length: n }, (_, i) => iso(new Date(y, m, i + 1)))];
+  while (cells.length % 7) cells.push(null);
+  return cells;
+}

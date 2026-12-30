@@ -1,14 +1,19 @@
 // «Контент»: ідеї й задачі зі статусами, банк ідей з «Розбором», голосовий ввід, інсайти і кнопки, що відкривають новий чат Claude з готовим запитом.
-// shortcut: дані лежать лише в localStorage цього браузера, без синхронізації й резервної копії в «Даних»; додати, коли знадобиться на кількох пристроях.
+// Дані лежать у localStorage; синхронізація між пристроями вмикається в «Дані» (kontent/cloud.js).
+// shortcut: розділу немає в резервній копії «Даних»; додати, якщо знадобиться копія без синхронізації.
 import { register, draw } from '../shell.js';
 import { h, btn, del, toast } from '../forma/app.js';
-import { iso, STAGES, PUBLISHED, stageOf, ASKS, FORMATS, LINKS, prompt, script, link, topIdeas, claudeUrl, split, stale, sums } from './logic.js';
+import { startCloud, changed } from './cloud.js';
+import { iso, month, STAGES, PUBLISHED, stageOf, ASKS, FORMATS, LINKS, prompt, script, link, topIdeas, claudeUrl, split, stale, sums } from './logic.js';
 
 const KEY = 'kontent-2027';
 const list = v => Array.isArray(v) ? v : [];
-const load = () => { try { const x = JSON.parse(localStorage.getItem(KEY)); return { tasks: list(x?.tasks), who: x?.who || '', posts: list(x?.posts) }; } catch { return { tasks: [], who: '', posts: [] }; } };
+const shape = x => ({ tasks: list(x?.tasks), posts: list(x?.posts), who: x?.who || '', whoAt: x?.whoAt || 0, gone: x?.gone && typeof x.gone === 'object' ? x.gone : {} });
+const load = () => { try { return shape(JSON.parse(localStorage.getItem(KEY))); } catch { return shape(); } };
 let S = load();
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast('Не збережено: пам’ять браузера переповнена або заблокована.'); } render(); };
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast('Не збережено: пам’ять браузера переповнена або заблокована.'); } };
+const save = () => { store(); changed(); render(); };
+const forget = (k, x) => { S[k] = S[k].filter(y => y !== x); S.gone[x.id] = Date.now(); save(); };
 addEventListener('storage', e => { if (e.key === KEY) { S = load(); render(); } }); // змінили в іншій вкладці
 const render = () => draw('kontent');
 const today = () => iso(new Date());
@@ -38,7 +43,7 @@ function add(day) {
   if (!day) toast('Додано в банк ідей.');
 }
 const set = (t, k, v) => { t[k] = v; t.at = Date.now(); delete t.done; save(); };
-const drop = t => { S.tasks = S.tasks.filter(x => x !== t); save(); };
+const drop = t => forget('tasks', t);
 
 const stageSel = t => h('select', { 'data-k': 's' + t.id, 'aria-label': 'Статус: ' + t.text, onchange: e => set(t, 'stage', +e.target.value) },
   STAGES.map((n, i) => h('option', { value: i, selected: stageOf(t) === i }, n)));
@@ -59,7 +64,7 @@ function todayView() {
   const { now, later, done } = split(S.tasks, today());
   const old = stale(S.tasks, Date.now());
   const text = h('textarea', { id: 'k-text', rows: 3, placeholder: 'Наприклад: як я прийшов у відеомонтаж, або: зробити контент-план на тиждень', 'aria-label': 'Ідея або задача', value: draft.text, oninput: e => { draft.text = e.target.value; } });
-  const who = h('textarea', { id: 'k-who', rows: 3, value: S.who, placeholder: 'Ніша, для кого, тон, приклади. Напр.: відеомонтаж і моушн-дизайн, @okyostudio, пишу просто й з гумором, аудиторія — малий бізнес і блогери', oninput: e => { S.who = e.target.value; }, onchange: save });
+  const who = h('textarea', { id: 'k-who', rows: 3, value: S.who, placeholder: 'Ніша, для кого, тон, приклади. Напр.: відеомонтаж і моушн-дизайн, @okyostudio, пишу просто й з гумором, аудиторія — малий бізнес і блогери', oninput: e => { S.who = e.target.value; }, onchange: () => { S.whoAt = Date.now(); save(); } });
   return [
     h('h1', { tabIndex: -1 }, 'Контент на сьогодні'),
     old.length > 0 && h('p', { className: 'k-card k-warn' }, `${old.length} ${old.length === 1 ? 'ідея лежить' : 'ідей лежать'} понад 10 днів без дати. `, h('a', { href: '#kontent/ideas' }, 'Розібрати')),
@@ -103,7 +108,7 @@ function ideasView() {
 function addPost() {
   const p = draft.post, views = Math.max(0, Math.round(+p.views || 0));
   if (!p.url.trim()) return toast('Встав посилання на пост.');
-  S.posts.push({ id: uid(), url: p.url.trim(), title: p.title.trim(), day: p.day || today(), views });
+  S.posts.push({ id: uid(), url: p.url.trim(), title: p.title.trim(), day: p.day || today(), views, at: Date.now() });
   draft.post = { url: '', title: '', day: '', views: '' }; save();
 }
 const field = (k, label, more = {}) => h('label', { className: 'f' }, label,
@@ -140,9 +145,51 @@ function insightsView() {
             h('a', { className: 'k-text', href: p.url, target: '_blank', rel: 'noopener' }, p.title || p.url),
             h('small', {}, fmt(p.day)),
             h('input', { type: 'number', min: 0, 'data-k': 'w' + p.id, value: p.views, 'aria-label': 'Перегляди', className: 'k-views',
-              onchange: e => { p.views = Math.max(0, Math.round(+e.target.value || 0)); save(); } }),
-            del('x' + p.id, () => { S.posts = S.posts.filter(x => x !== p); save(); })))))]),
+              onchange: e => { p.views = Math.max(0, Math.round(+e.target.value || 0)); p.at = Date.now(); save(); } }),
+            del('x' + p.id, () => forget('posts', p))))))]),
   ];
 }
 
-register('kontent', { name: 'Контент', tabs: { today: ['Сьогодні', todayView], ideas: ['Ідеї', ideasView], insights: ['Інсайти', insightsView] } });
+// ---- календар: задачі й ідеї на дату разом; ідею з банку можна поставити на вибраний день
+const cal = { y: 0, m: 0, pick: '' };
+const MONTH = new Intl.DateTimeFormat('uk-UA', { month: 'long', year: 'numeric' });
+function calView() {
+  if (!cal.pick) { const d = new Date(); Object.assign(cal, { y: d.getFullYear(), m: d.getMonth(), pick: today() }); }
+  const shift = k => { const d = new Date(cal.y, cal.m + k, 1); cal.y = d.getFullYear(); cal.m = d.getMonth(); render(); };
+  const on = d => S.tasks.filter(t => t.day === d);
+  const { ideas } = split(S.tasks, today());
+  const day = on(cal.pick);
+  return [
+    h('h1', { tabIndex: -1 }, 'Календар контенту'),
+    h('div', { className: 'row k-month' },
+      btn('k-prev', '‹', () => shift(-1), 'quiet', { 'aria-label': 'Попередній місяць' }),
+      h('h2', { 'aria-live': 'polite' }, MONTH.format(new Date(cal.y, cal.m, 1))),
+      btn('k-next', '›', () => shift(1), 'quiet', { 'aria-label': 'Наступний місяць' })),
+    h('div', { className: 'k-cal', role: 'grid' },
+      ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'].map(d => h('small', { className: 'k-wd' }, d)),
+      month(cal.y, cal.m).map(d => {
+        if (!d) return h('span', {});
+        const ts = on(d), open = ts.filter(t => stageOf(t) < PUBLISHED);
+        return h('button', { type: 'button', 'data-k': 'c' + d, className: 'k-day' + (d === cal.pick ? ' p' : '') + (d === today() ? ' k-now' : ''),
+          'aria-label': fmt(d) + (ts.length ? `, записів: ${ts.length}` : ''), 'aria-pressed': String(d === cal.pick), onclick: () => { cal.pick = d; render(); } },
+          h('b', {}, String(+d.slice(8))),
+          ts.slice(0, 2).map(t => h('span', { className: stageOf(t) === PUBLISHED ? 'k-pub' : d < today() ? 'bad' : '' }, t.text)),
+          ts.length > 2 && h('small', {}, '+' + (ts.length - 2)),
+          open.length === 0 && ts.length > 0 && h('small', {}, '✓'));
+      })),
+    h('section', {},
+      h('h2', {}, cal.pick === today() ? 'Сьогодні' : fmt(cal.pick)),
+      day.length ? ul(day) : h('p', { className: 'soft' }, 'На цей день нічого немає.'),
+      h('div', { className: 'k-card' },
+        h('label', { className: 'f' }, 'Нова задача на цей день',
+          h('input', { id: 'k-ctext', value: draft.text, oninput: e => { draft.text = e.target.value; } })),
+        h('div', { className: 'row' }, btn('k-cadd', 'Додати', () => add(cal.pick), 'p')),
+        ideas.length > 0 && h('label', { className: 'f' }, 'Або взяти ідею з банку',
+          h('select', { id: 'k-cpick', onchange: e => { const t = ideas.find(x => x.id === e.target.value); if (t) set(t, 'day', cal.pick); } },
+            h('option', { value: '' }, `Вибрати (${ideas.length})…`), ideas.map(t => h('option', { value: t.id }, t.text)))))),
+  ];
+}
+
+startCloud({ get: () => S, put: m => { S = shape(m); store(); }, notify: () => draw('kontent') }); // «Дані» перемалюються самі
+
+register('kontent', { name: 'Контент', tabs: { today: ['Сьогодні', todayView], cal: ['Календар', calView], ideas: ['Ідеї', ideasView], insights: ['Інсайти', insightsView] } });

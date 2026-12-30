@@ -15,3 +15,12 @@
 .s-kontent .k-sums div{flex:1;display:grid;padding:10px 12px;border:1px solid var(--line);border-radius:3px}
 .s-kontent .k-sums b{font-size:1.8em}
 .s-kontent summary{cursor:pointer;padding:12px 0;color:var(--mute)}
+.s-kontent .k-month{align-items:center;max-width:760px}
+.s-kontent .k-month h2{flex:1;text-align:center;margin:0;text-transform:capitalize}
+.s-kontent .k-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:760px}
+.s-kontent .k-wd{text-align:center}
+.s-kontent .k-day{display:flex;flex-direction:column;align-items:stretch;gap:2px;min-height:72px;padding:4px;text-align:left;overflow:hidden}
+.s-kontent .k-day span{font-size:.75em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s-kontent .k-day.k-now b{color:var(--now)}
+.s-kontent .k-day.p b{color:inherit}
+.s-kontent .k-pub{text-decoration:line-through;opacity:.7}

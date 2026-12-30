@@ -29,3 +29,15 @@ assert.deepEqual(stale([{ id: 'old', day: '', made: now - 11 * DAY }, { id: 'new
 const p = (day, views) => ({ day, views });
 assert.deepEqual(sums([p('2027-01-10', 5), p('2027-01-04', 7), p('2027-01-03', 100), p('2026-12-01', 1000), p('2027-01-11', 9)], '2027-01-10'), { week: 12, month: 112 });
 console.log('OK');
+
+import { merge, month } from './logic.js';
+const A = { tasks: [{ id: 'x', text: 'старе', at: 1 }, { id: 'y', text: 'видалю', at: 1 }], posts: [], who: 'я', whoAt: 5, gone: {} };
+const B = { tasks: [{ id: 'x', text: 'нове', at: 2 }, { id: 'z', text: 'з телефона', at: 3 }], posts: [{ id: 'p', at: 1, views: 1 }], who: 'інше', whoAt: 4, gone: { y: 2 } };
+const M = merge(A, B);
+assert.deepEqual(M.tasks.map(t => t.text), ['нове', 'з телефона']);
+assert.equal(M.who, 'я'); assert.equal(M.posts.length, 1); assert.deepEqual(M.gone, { y: 2 });
+assert.deepEqual(merge(M, A), M); // повторне злиття нічого не повертає
+assert.deepEqual(merge({}, {}), { tasks: [], posts: [], who: '', whoAt: 0, gone: {} });
+const c = month(2027, 0); // 1 січня 2027 — пʼятниця
+assert.equal(c.length % 7, 0); assert.equal(c[4], '2027-01-01'); assert.equal(c[3], null); assert.equal(c.filter(Boolean).length, 31);
+console.log('OK merge');
