@@ -12,6 +12,7 @@ import * as planCloud from './plan/cloud.js';
 import { parseBackup as parsePlan } from './plan/logic.js';
 import * as garderob from './garderob/store.js';
 import * as garderobCloud from './garderob/cloud.js';
+import * as kontentCloud from './kontent/cloud.js';
 import { parseBackup as parseGarderob, emptyState, plural } from './garderob/logic.js';
 import { ask } from './garderob/ui.js';
 
@@ -27,9 +28,9 @@ function parts() {
     h('label', { className: 'switch' }, h('input', { type: 'checkbox', role: 'switch', checked: cloud.on, 'aria-label': `Синхронізувати: ${name}`, 'data-k': 'on' + name, onchange: e => { if (e.target.checked) turnOn(); else turnOff(); render(); } })));
   return [
     h('p', { className: 'soft' }, 'Записи шифруються на пристрої й лежать у твоєму приватному сховищі на GitHub. Гардероб містить і твоє фото.'),
-    flip('План', planCloud), line('Форма', working(status, pending()), status.error, h('small', {}, 'завжди')), flip('Гардероб', garderobCloud),
+    flip('План', planCloud), line('Форма', working(status, pending()), status.error, h('small', {}, 'завжди')), flip('Гардероб', garderobCloud), flip('Контент', kontentCloud),
     status.kind === 'auth' && h('p', {}, 'Відключи цей пристрій нижче, створи новий ключ і ввімкни знову з тим самим паролем. Записи нікуди не зникнуть.'),
-    btn('sync-now', 'Оновити зараз', () => { syncNow(); planCloud.syncNow(); garderobCloud.syncNow(); render(); }, 'p'),
+    btn('sync-now', 'Оновити зараз', () => { syncNow(); planCloud.syncNow(); garderobCloud.syncNow(); kontentCloud.syncNow(); render(); }, 'p'),
   ];
 }
 

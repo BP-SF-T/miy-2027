@@ -1,13 +1,13 @@
 // Офлайн: спершу мережа (щоб оновлення доходили), без неї — кеш.
 // На цьому ж домені живуть інші сайти, тому чистимо тільки свої старі кеші.
 const PREFIX = 'miy2027-';
-const CACHE = PREFIX + 'v3', LIB = PREFIX + 'lib';
+const CACHE = PREFIX + 'v4', LIB = PREFIX + 'lib';
 const at = (dir, ...names) => names.map(n => `${dir}/${n}`);
 const FILES = ['./', 'index.html', 'base.css', 'shell.css', 'app.js', 'shell.js', 'data.js', 'link.js', 'backup.js', 'copy.js', 'sync.js', 'manifest.webmanifest', 'icon.svg',
   ...at('plan', 'plan.css', 'app.js', 'schedule.js', 'entries.js', 'board.js', 'cloud.js', 'merge.js', 'ics.js', 'ui.js', 'logic.js', 'seed.js', 'store.js'),
   ...at('forma', 'forma.css', 'app.js', 'data.js', 'logic.js', 'analyze.js', 'videos.js', 'workout.js', 'qr.js', 'jsqr.js'),
   ...at('garderob', 'garderob.css', 'app.js', 'day.js', 'fit.js', 'photo.js', 'ui.js', 'store.js', 'logic.js', 'merge.js', 'cloud.js'),
-  ...at('kontent', 'kontent.css', 'app.js', 'logic.js')];
+  ...at('kontent', 'kontent.css', 'app.js', 'logic.js', 'cloud.js')];
 
 self.addEventListener('install', e => {
   self.skipWaiting();
